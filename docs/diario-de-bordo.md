@@ -77,3 +77,12 @@ Duplicar esta seção a cada missão e alternar os papéis na dupla.
 - Decisão técnica e justificativa: Utilizamos composição: a fila guarda uma lista, usa a frente como o primeiro elemento e enfileira no final. A otimização guarda o ponteiro fim só na representação privada, então enfileirar passou de O(n) para O(1) sem mudar a API. Em lse_inserir_fim, o novo nó agora é ligado diretamente ao último pelo ponteiro fim, sem laço de percurso (inspecionamos o código): antes, o laço while (cam->prox != NULL) percorria cerca de n nós. Os testes funcionais não provam a complexidade, por isso a conferência foi feita pela leitura do código. Em lse_remover, o nó anterior passa a ser o fim quando o último nó é removido, e em lse_inserir_ordenado o fim é atualizado quando a inserção chega ao final, inclusive em empates. A fila não copia cargas, e a destruição tem callback opcional.
 - Evidências de testes: Executamos make test_m08 antes da implementação da src/fila.c, e o teste falhou como esperado (test_m08_incremental: missoes/M08/test_m08.c:21: fifo: Assertion 'f&&g' failed.). Após implementar src/fila.c e atualizar src/lse.c com o ponteiro fim, executamos novamente make test_m08 (M08: testes aprovados) e make test_missoes para regressão, passando todos os testes sem erros ou avisos de compilação (-std=c11 -Wall -Wextra -Wpedantic).
 - Próxima ação: Fazer missão 09.
+## Missão M09 - 06/12
+
+- Integrantes e papéis: A confirmar pela dupla.
+- Objetivo: Integrar a fila FIFO ao player sem misturar a fila com o histórico e o avanço.
+- O que foi implementado: player_enfileirar, player_proxima e player_proximo, além da criação e destruição da fila dentro do player.
+- Decisão técnica e justificativa: Mantivemos a composição das estruturas. Consultamos a frente e chamamos player_reproduzir antes de desenfileirar, assim se a reprodução falhar não perdemos a música da fila.
+- Problema encontrado e solução: O teste inicial não compilava porque as novas funções ainda não existiam. Também foi necessário acrescentar fila.c ao Makefile da M07 para ligar o player atualizado.
+- Evidências de testes: make -B test_m09, make -B test test_missoes all e make demo_m09 no Linux, com todos os testes aprovados após a implementação.
+- Próxima ação: Apresentar a demonstração e iniciar a missão de persistência.

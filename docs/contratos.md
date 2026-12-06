@@ -410,3 +410,44 @@ A fila é um TAD opaco (`struct fila { t_lse *lista; }`, definido só em `src/fi
 - Falhas de alocação não alteram a lista.
 - Os contratos anteriores da lista não foram modificados.
 - Testes: `missoes/M08/test_m08.c` (`lista_mista`). Resultado: aprovado.
+## M09
+
+### player_enfileirar
+
+- Nome e assinatura: `int player_enfileirar(t_player *p, t_musica *m);`
+- Pré-condições: Player e música válidos, música pertencente à biblioteca.
+- Pós-condições: Acrescenta a referência no fim da fila. Não altera atual nem pilhas.
+- Retorno: 1 no sucesso, 0 em erro ou NULL.
+- Memória: Aloca um nó, não copia nem libera a música.
+- Invariantes: FIFO, duplicatas permitidas, sem NULL. Falha não altera o estado.
+- Complexidade: O(1).
+- Testes: integracao e limites da M09. Aprovados.
+
+### player_proxima
+
+- Nome e assinatura: `t_musica *player_proxima(const t_player *p);`
+- Pré-condições: Aceita fila vazia ou player NULL.
+- Pós-condições: Consulta sem retirar.
+- Retorno: Referência da frente ou NULL.
+- Memória: Não aloca nem libera.
+- Invariantes: Não altera o estado.
+- Complexidade: O(1).
+- Testes: integracao e limites. Aprovados.
+
+### player_proximo
+
+- Nome e assinatura: `int player_proximo(t_player *p);`
+- Pré-condições: Aceita player NULL ou fila vazia.
+- Pós-condições: Reproduz a frente e retira exatamente uma entrada no sucesso. Se for a atual, não muda as pilhas. Se for diferente, segue o contrato de player_reproduzir.
+- Retorno: 1 no sucesso, 0 em erro.
+- Memória: Pode alocar nó no histórico, libera nós do avanço e da frente da fila, nunca músicas.
+- Invariantes: Em falha, preserva fila e estado anterior. Não empilha NULL.
+- Complexidade: O(k+1), k entradas do avanço a limpar.
+- Testes: integracao e limites. Aprovados. Falha de alocação conferida por revisão.
+
+### Contratos anteriores atualizados
+
+- player_criar: cria também a fila vazia. Se falhar, libera todos os recursos já alocados. O(1).
+- player_destruir: libera fila e pilhas com callback NULL, nunca as músicas. O(h+a+q+1).
+- player_reproduzir, player_anterior e player_avancar: mantêm os contratos anteriores e não consomem a fila.
+- player_atual: permanece sem alteração.

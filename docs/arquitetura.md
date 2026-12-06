@@ -402,3 +402,32 @@ As operações lse_buscar, lse_percorrer, lse_primeiro e lse_tamanho não altera
 - Revisão do código: Conferimos que src/fila.c define struct fila privadamente contendo apenas t_lse *lista, delega todas as operações às funções públicas de include/lse.h (lse_criar, lse_inserir_fim, lse_remover_inicio, lse_primeiro e lse_destruir), trata falhas parciais na criação e ignora ou retorna 0/NULL para ponteiros inválidos sem expor nós internos. Também inspecionamos src/lse.c e confirmamos que lse_inserir_fim liga o novo nó diretamente ao último via l->fim->prox sem nenhum laço de percurso (O(1)), enquanto todas as mutações preservam os invariantes de inicio, fim e tamanho.
 - Execução dos testes: Executamos make test_m08 antes da implementação de src/fila.c, e o teste falhou como esperado (test_m08_incremental: missoes/M08/test_m08.c:21: fifo: Assertion 'f&&g' failed.). Após implementar src/fila.c e otimizar src/lse.c com o ponteiro fim, executamos novamente make test_m08 (M08: testes aprovados) e make test_missoes para regressão, passando todos os testes sem erros ou avisos de compilação.
 
+
+## M09
+
+Integramos a fila da M08 ao player da M07. A estrutura privada agora guarda atual, historico, avanco e fila. Continuamos usando apenas as funções públicas de pilha.h e fila.h.
+
+```
+Biblioteca (LSE) -> músicas
+Player -> atual (referência)
+       -> histórico (pilha)
+       -> avanço (pilha)
+       -> fila (FIFO)
+```
+
+A biblioteca é dona das músicas. O player guarda referências e deve ser destruído antes da biblioteca. Na demonstração usamos uma LSE como biblioteca, buscando as músicas pelo id.
+
+| Ação | Histórico | Atual | Avanço | Fila |
+|---|---|---|---|---|
+| Reproduzir A | - | A | - | - |
+| Enfileirar B,C | - | A | - | B,C |
+| Próximo | A | B | - | C |
+| Anterior | - | A | B | C |
+| Próximo | A | C | - | - |
+| Avançar (falha) | A | C | - | - |
+
+Consultamos a frente antes de chamar player_reproduzir e só retiramos a entrada se a reprodução passar. Se o empilhamento falhar, a reprodução retorna antes de mudar o estado e a fila fica intacta. Se a música já for a atual, retiramos uma entrada sem mudar as pilhas. A fila não interfere nas operações anterior e avançar.
+
+Na criação, se a fila falhar, liberamos as duas pilhas e o player. Na destruição usamos callback NULL nas três estruturas para não liberar as músicas.
+
+Enfileirar e consultar a próxima são O(1), próximo é O(k+1), sendo k o tamanho do avanço a limpar. Anterior e avançar continuam O(1). Destruir é O(h+a+q+1), com h, a e q sendo os tamanhos das duas pilhas e da fila. Consideramos alocação constante.

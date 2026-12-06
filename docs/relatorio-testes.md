@@ -242,3 +242,15 @@ Resultado antes da implementação de src/fila.c: test_m08_incremental: missoes/
 Resultados após a implementação da fila e a otimização do ponteiro fim na LSE: `M08: testes aprovados`
 
 Na execução de regressão (make test_missoes), os testes das missões anteriores e da M08 passaram.
+## M09
+
+Executamos make -B test_m09 antes da implementação. A compilação falhou pela falta das declarações das novas funções.
+
+Após a implementação, executamos make -B test_m09 e make -B test test_missoes all no Linux com GCC (-std=c11 -Wall -Wextra -Wpedantic).
+
+- integracao: FIFO, consulta sem retirar, anterior e avançar independentes da fila, limpeza do avanço e preservação das músicas. Aprovado.
+- limites: NULL, fila vazia, duplicatas, primeira reprodução, seleção direta e players independentes. Aprovado.
+- Regressão: test_musica: OK; M02, M03, M04, M05, M06, M07, M08 e M09 aprovadas. Compilação final sem erros ou avisos.
+- Demonstração: make demo_m09, com biblioteca LSE proprietária das músicas. Resultado: Reproduzir A, frente B, próximo B, anterior A (fila C), próximo C, avanço e fila vazios.
+
+Não simulamos falha de alocação. Pela revisão do código, player_reproduzir retorna antes de alterar o estado se pilha_empilhar falhar, e player_proximo só desenfileira após sucesso. A criação libera as pilhas se a fila falhar.
