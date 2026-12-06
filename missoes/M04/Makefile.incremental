@@ -1,0 +1,19 @@
+
+# M04 - testes incrementais
+M04_CC := gcc
+M04_CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
+
+TESTES_MISSOES += test_m04
+
+.PHONY: test_m04
+
+build/test_m04_incremental: missoes/M04/test_m04.c src/lse.c include/lse.h
+ifeq ($(OS),Windows_NT)
+	@if not exist build mkdir build
+else
+	@mkdir -p build
+endif
+	$(M04_CC) $(M04_CFLAGS) missoes/M04/test_m04.c src/lse.c -o $@
+
+test_m04: build/test_m04_incremental
+	./build/test_m04_incremental
