@@ -254,3 +254,199 @@ Após a implementação, executamos make -B test_m09 e make -B test test_missoes
 - Demonstração: make demo_m09, com biblioteca LSE proprietária das músicas. Resultado: Reproduzir A, frente B, próximo B, anterior A (fila C), próximo C, avanço e fila vazios.
 
 Não simulamos falha de alocação. Pela revisão do código, player_reproduzir retorna antes de alterar o estado se pilha_empilhar falhar, e player_proximo só desenfileira após sucesso. A criação libera as pilhas se a fila falhar.
+
+
+Também executamos os testes no Windows utilizando GCC e mingw32-make. Antes dos ajustes nos Makefiles, o comando mkdir -p build apresentou erro no Windows. Ajustamos os comandos de criação de pasta e execução dos testes para funcionar nos dois sistemas.
+
+Comandos utilizados após os ajustes:
+
+- `mingw32-make test_m09` — `M09: testes aprovados.`
+- `mingw32-make -B test test_missoes`
+- `mingw32-make demo_m09`
+
+Resultados da regressão no Windows:
+
+- M01: test_musica: OK
+- M02: teste de contrato passou.
+- M03: todos os testes passaram.
+- M04: todos os testes passaram.
+- M05: todos os testes passaram.
+- M06: todos os testes passaram.
+- M07: todos os testes passaram.
+- M08: testes aprovados
+- M09: testes aprovados.
+
+Resultado da demonstração no Windows:
+
+```text
+Reproduzir: A
+Frente: B
+Proximo: B
+Anterior: A; fila: C
+Proximo: C
+Avanco e fila vazios.
+```
+
+Todos os testes passaram, sem erros ou avisos na compilação. A demonstração apresentou o mesmo resultado esperado no Linux.
+
+## M10
+
+Antes da implementação executamos `make test_m10` e obtivemos:
+
+```
+make: *** No rule to make target 'src/persistencia.c', needed by 'build/test_m10_incremental'. Stop.
+```
+
+Depois da implementação executamos `make -B test test_missoes demo_m10` e `make test_m10` no Linux.
+
+- Lista vazia, ida e volta com duplicatas, ordem e campos: aprovados.
+- LF, CRLF e última linha sem quebra: aprovados.
+- Arquivo inexistente, argumentos inválidos, campos ausentes ou extras, números inválidos, linha longa e NUL: aprovados.
+- Registro inválido não trunca arquivo existente: aprovado.
+- Teste próprio teste_limites: id negativo, sinal positivo, título de 79 bytes e rejeição de espaço no número: aprovado.
+- Regressão M01 até M09: todos passaram.
+- Resultado M10: `M10: testes passaram`.
+
+Demonstração em duas execuções (`demo_m10 salvar` e `demo_m10 carregar`):
+
+```
+1;Aquarela;Toquinho;240
+2;Asa Branca;Luiz Gonzaga;180
+Biblioteca salva.
+```
+
+As duas execuções apresentaram a mesma saída. Não houve erros ou avisos na compilação final. Não injetamos falhas de alocação ou escrita tardia; conferimos os caminhos de limpeza pela leitura do código.
+
+
+### Testes no Windows
+
+Executamos os comandos:
+
+- `mingw32-make test_m10`
+- `mingw32-make -B test test_missoes`
+- `mingw32-make demo_m10`
+
+Resultados da regressão no Windows:
+
+- M01: test_musica: OK
+- M02: teste de contrato passou.
+- M03: todos os testes passaram.
+- M04: todos os testes passaram.
+- M05: todos os testes passaram.
+- M06: todos os testes passaram.
+- M07: todos os testes passaram.
+- M08: testes aprovados
+- M09: testes aprovados.
+- M10: testes passaram
+
+Resultado da demonstração no Windows:
+
+```text
+.\build\demo_m10.exe salvar
+1;Aquarela;Toquinho;240
+2;Asa Branca;Luiz Gonzaga;180
+Biblioteca salva.
+.\build\demo_m10.exe carregar
+1;Aquarela;Toquinho;240
+2;Asa Branca;Luiz Gonzaga;180
+Biblioteca salva.
+```
+
+Todos os testes passaram sem erros ou avisos na compilação. As duas execuções mostraram os mesmos campos e a mesma ordem. A demonstração também salva novamente após carregar, por isso a mensagem final é a mesma.
+
+## M11
+
+Dupla: Kauã e Samuel. Ambiente: Windows (PowerShell, GCC e mingw32-make) e Linux (GCC e make). Commit: a registrar pela dupla.
+
+### Diagnóstico e regressão
+
+Antes da integração, mingw32-make, mingw32-make test e mingw32-make test_missoes passaram no Windows. Após a integração:
+
+| Caso/comando | Esperado | Obtido | Status |
+|---|---|---|---|
+| mingw32-make -B | Compilar aplicação | Sem erros ou avisos | Aprovado |
+| mingw32-make test | Aprovação M01 | test_musica: OK | Aprovado |
+| mingw32-make test_missoes | Regressão M02–M11 e teste próprio | Todos passaram | Aprovado |
+| mingw32-make test_m11 | Integração aprovada | M11: integracao aprovada | Aprovado |
+| mingw32-make test_m11_proprio | Sessão preservada | M11: teste proprio aprovado (sessao preservada) | Aprovado |
+| make test_m11_san (Linux) | Sem diagnósticos | M11: integracao aprovada; sem diagnósticos | Aprovado |
+
+### Cenário manual no Windows
+
+| Caso | Esperado | Obtido | Status |
+|---|---|---|---|
+| Cadastro e listagem | A, B, C | A, B, C | Aprovado |
+| Reproduzir A; enfileirar B e C | Atual A; fila B,C | A; duas inserções confirmadas | Aprovado |
+| Próximo | B | B | Aprovado |
+| Anterior | A | A | Aprovado |
+| Avançar | B | B | Aprovado |
+| Anterior; próximo | A; C | A; C | Aprovado |
+| Avançar | Falhar | Nao foi possivel avancar. | Aprovado |
+| Consultar atual e próxima | C; fila vazia | C; Nenhuma musica. | Aprovado |
+
+### Persistência em duas execuções no Windows
+
+Primeira execução: cadastramos A, B e C, reproduzimos A, enfileiramos B e C, consumimos B, salvamos e saímos. Saída: `Biblioteca salva.`
+
+Segunda execução: a biblioteca começou vazia. Após a opção 12, obtivemos `Biblioteca carregada. Player vazio.` A listagem mostrou os mesmos campos e ordem. Atual e próxima retornaram `Nenhuma musica.`; anterior, avanço e próximo foram recusados.
+
+```
+Get-Content .\data\biblioteca.txt
+1;A;Artista A;180
+2;B;Artista B;200
+3;C;Artista C;240
+```
+
+### Teste próprio
+
+O teste executa o menu em build/m11_proprio, com arquivo contendo um registro válido seguido de linha inválida. Confere a recusa do carregamento, atual A, próxima B, consumo de B, próxima C e listagem A,B,C. Passou no Windows e no Linux. Os arquivos temporários do teste são removidos ao final. O cenário manual de arquivo inválido também foi aprovado no Windows após a revisão de estilo.
+
+### Sanitizadores
+
+Execução confirmada no Linux:
+
+```
+make test_m11_san
+ASAN_OPTIONS=detect_leaks=1 ./build/test_m11_san
+M11: integracao aprovada
+```
+
+Compilação com -fsanitize=address,undefined e -fno-omit-frame-pointer. Não houve diagnósticos nos caminhos executados pelo teste oficial. Isso não prova ausência de todos os defeitos nem cobre todo o menu.
+
+### Defeitos e correções
+
+A aplicação inicial não ligava todos os módulos; corrigimos o Makefile. A consulta ao arquivo na raiz falhou no PowerShell; corrigimos o comando para data/biblioteca.txt. Não foi necessário alterar os TADs anteriores.
+
+### Limitações e pendências
+
+Reprodução simulada, sem exclusão de músicas e sem persistência da sessão do player. Falhas de alocação e escrita tardia não foram injetadas. Ensaio e commit final a realizar.
+
+### Validação final da versão revisada (07/12)
+
+No Windows, `mingw32-make -B`, `mingw32-make test` e `mingw32-make test_missoes` passaram sem erros ou avisos. O teste da M01, a regressão M02–M11 e o teste próprio foram aprovados.
+
+| Caso manual | Esperado | Obtido | Status |
+|---|---|---|---|
+| Carregar arquivo inválido (12) | Recusar sem perder sessão | Falha ao carregar. Sessao mantida. | Aprovado |
+| Consultar atual (5) | A | A | Aprovado |
+| Consultar próxima (7) | B | B | Aprovado |
+| Próximo (8) | B | B | Aprovado |
+| Consultar próxima (7) | C | C | Aprovado |
+| Listar (2) | A, B, C | A, B, C com campos originais | Aprovado |
+| Salvar (11) e sair (0) | Sucesso | Biblioteca salva; retorno ao PowerShell | Aprovado |
+
+Reexecutamos `make test_m11_san` no Linux, com código de saída 0:
+
+```text
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M11/test_m11.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c  -o build/test_m11_san
+ASAN_OPTIONS=detect_leaks=1 ./build/test_m11_san
+M11: integracao aprovada
+```
+
+### Roteiro de demonstração M12
+
+1. Explicar a arquitetura e a propriedade das músicas.
+2. Cadastrar A, B e C; reproduzir A; enfileirar B e C; próximo, anterior, consultar próxima, avançar, anterior, próximo e avanço inválido.
+3. Salvar, sair, abrir novamente e carregar; conferir campos, ordem e player vazio.
+4. Mostrar teste oficial, teste próprio, regressão e evidência dos sanitizadores.
+5. Explicar a troca segura da biblioteca e a ordem de destruição.

@@ -1,8 +1,23 @@
+ifeq ($(OS),Windows_NT)
+EXEEXT = .exe
+ifeq ($(origin CC),default)
+CC = gcc
+endif
+endif
+
 M07_CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
 TESTES_MISSOES += test_m07
 .PHONY: test_m07
-build/test_m07_incremental: missoes/M07/test_m07.c src/player.c src/pilha.c src/fila.c src/lse.c include/player.h include/pilha.h include/fila.h include/lse.h include/musica.h
+build/test_m07_incremental$(EXEEXT): missoes/M07/test_m07.c src/player.c src/pilha.c src/fila.c src/lse.c include/player.h include/pilha.h include/fila.h include/lse.h include/musica.h
+ifeq ($(OS),Windows_NT)
+	@if not exist build mkdir build
+else
 	@mkdir -p build
+endif
 	$(CC) $(M07_CFLAGS) $(CFLAGS) $(filter %.c,$^) $(LDFLAGS) -o $@
-test_m07: build/test_m07_incremental
+test_m07: build/test_m07_incremental$(EXEEXT)
+ifeq ($(OS),Windows_NT)
+	.\build\test_m07_incremental.exe
+else
 	./build/test_m07_incremental
+endif

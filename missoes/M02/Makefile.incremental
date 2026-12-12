@@ -1,10 +1,17 @@
+ifeq ($(OS),Windows_NT)
+EXEEXT = .exe
+ifeq ($(origin CC),default)
+CC = gcc
+endif
+endif
+
 # Executar na raiz do projeto: make -f missoes/M02/Makefile.incremental test_m02
 CC ?= cc
 CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -g
 
 .PHONY: test_m02
 
-build/m02_incremental: missoes/M02/TESTE_INCREMENTAL_M02.c src/lse.c include/lse.h
+build/m02_incremental$(EXEEXT): missoes/M02/TESTE_INCREMENTAL_M02.c src/lse.c include/lse.h
 ifeq ($(OS),Windows_NT)
 	@if not exist build mkdir build
 else
@@ -12,5 +19,9 @@ else
 endif
 	$(CC) $(CFLAGS) -Iinclude missoes/M02/TESTE_INCREMENTAL_M02.c src/lse.c -o $@
 
-test_m02: build/m02_incremental
+test_m02: build/m02_incremental$(EXEEXT)
+ifeq ($(OS),Windows_NT)
+	.\build\m02_incremental.exe
+else
 	./build/m02_incremental
+endif

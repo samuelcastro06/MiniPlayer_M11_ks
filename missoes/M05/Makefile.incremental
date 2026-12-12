@@ -1,14 +1,25 @@
+ifeq ($(OS),Windows_NT)
+EXEEXT = .exe
+ifeq ($(origin CC),default)
+CC = gcc
+endif
+endif
+
 # M05 — carregado automaticamente pelo Makefile principal ou isoladamente.
 M05_CC := gcc
 M05_CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
 TESTES_MISSOES += test_m05
 .PHONY: test_m05
-build/test_m05_incremental: missoes/M05/test_m05.c src/lse.c include/lse.h
+build/test_m05_incremental$(EXEEXT): missoes/M05/test_m05.c src/lse.c include/lse.h
 ifeq ($(OS),Windows_NT)
 	@if not exist build mkdir build
 else
 	@mkdir -p build
 endif
 	$(M05_CC) $(M05_CFLAGS) missoes/M05/test_m05.c src/lse.c -o $@
-test_m05: build/test_m05_incremental
+test_m05: build/test_m05_incremental$(EXEEXT)
+ifeq ($(OS),Windows_NT)
+	.\build\test_m05_incremental.exe
+else
 	./build/test_m05_incremental
+endif

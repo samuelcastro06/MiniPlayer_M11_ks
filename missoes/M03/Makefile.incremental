@@ -1,3 +1,10 @@
+ifeq ($(OS),Windows_NT)
+EXEEXT = .exe
+ifeq ($(origin CC),default)
+CC = gcc
+endif
+endif
+
 # M03: pode ser incluido pelo Makefile principal OU executado isoladamente.
 # Na raiz: make -f missoes/M03/Makefile.incremental test_m03
 
@@ -8,7 +15,7 @@ TESTES_MISSOES += test_m03
 
 .PHONY: test_m03
 
-build/test_m03_incremental: missoes/M03/test_m03.c src/lse.c include/lse.h
+build/test_m03_incremental$(EXEEXT): missoes/M03/test_m03.c src/lse.c include/lse.h
 ifeq ($(OS),Windows_NT)
 	@if not exist build mkdir build
 else
@@ -16,5 +23,9 @@ else
 endif
 	$(M03_CC) $(M03_CFLAGS) missoes/M03/test_m03.c src/lse.c -o $@
 
-test_m03: build/test_m03_incremental
+test_m03: build/test_m03_incremental$(EXEEXT)
+ifeq ($(OS),Windows_NT)
+	.\build\test_m03_incremental.exe
+else
 	./build/test_m03_incremental
+endif

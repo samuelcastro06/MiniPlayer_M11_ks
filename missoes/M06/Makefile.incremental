@@ -1,9 +1,24 @@
+ifeq ($(OS),Windows_NT)
+EXEEXT = .exe
+ifeq ($(origin CC),default)
+CC = gcc
+endif
+endif
+
 M06_CC := $(CC)
 M06_CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
 TESTES_MISSOES += test_m06
 .PHONY: test_m06
-build/test_m06_incremental: missoes/M06/test_m06.c src/pilha.c src/lse.c include/pilha.h include/lse.h
+build/test_m06_incremental$(EXEEXT): missoes/M06/test_m06.c src/pilha.c src/lse.c include/pilha.h include/lse.h
+ifeq ($(OS),Windows_NT)
+	@if not exist build mkdir build
+else
 	@mkdir -p build
+endif
 	$(M06_CC) $(M06_CFLAGS) missoes/M06/test_m06.c src/pilha.c src/lse.c -o $@
-test_m06: build/test_m06_incremental
+test_m06: build/test_m06_incremental$(EXEEXT)
+ifeq ($(OS),Windows_NT)
+	.\build\test_m06_incremental.exe
+else
 	./build/test_m06_incremental
+endif

@@ -79,10 +79,31 @@ Duplicar esta seção a cada missão e alternar os papéis na dupla.
 - Próxima ação: Fazer missão 09.
 ## Missão M09 - 06/12
 
-- Integrantes e papéis: A confirmar pela dupla.
+- Integrantes e papéis: Programação = Kauã. Testes e revisão = Samuel.
 - Objetivo: Integrar a fila FIFO ao player sem misturar a fila com o histórico e o avanço.
 - O que foi implementado: player_enfileirar, player_proxima e player_proximo, além da criação e destruição da fila dentro do player.
 - Decisão técnica e justificativa: Mantivemos a composição das estruturas. Consultamos a frente e chamamos player_reproduzir antes de desenfileirar, assim se a reprodução falhar não perdemos a música da fila.
-- Problema encontrado e solução: O teste inicial não compilava porque as novas funções ainda não existiam. Também foi necessário acrescentar fila.c ao Makefile da M07 para ligar o player atualizado.
-- Evidências de testes: make -B test_m09, make -B test test_missoes all e make demo_m09 no Linux, com todos os testes aprovados após a implementação.
+- Problema encontrado e solução: O teste inicial não compilava porque as novas funções ainda não existiam. Também foi necessário acrescentar fila.c ao Makefile da M07 para ligar o player atualizado. No Windows, tivemos um problema com o comando mkdir -p ao executar mingw32-make test_m09. Ajustamos os Makefiles para funcionar no Windows e no Linux, sem alterar os códigos em C.
+- Evidências de testes: make -B test_m09, make -B test test_missoes all e make demo_m09 no Linux, com todos os testes aprovados após a implementação. Depois executamos `mingw32-make test_m09` e `mingw32-make -B test test_missoes` no Windows e todos os testes da M01 até a M09 passaram, sem erros ou avisos na compilação. Também executamos `mingw32-make demo_m09` e a demonstração apresentou a ordem esperada, mantendo a fila independente do histórico e do avanço.
 - Próxima ação: Apresentar a demonstração e iniciar a missão de persistência.
+
+## Missão M10 - 06/12
+
+- Integrantes e papéis: Programação = Samuel. Testes e revisão = Kauã.
+- Objetivo: Salvar a biblioteca em arquivo textual e reconstruir em outra execução, mantendo o player temporário.
+- O que implementamos: include/persistencia.h e src/persistencia.c com biblioteca_salvar e biblioteca_carregar. Acrescentamos o teste próprio teste_limites e a demonstração demo_m10.c.
+- Decisão técnica e justificativa: Utilizamos lse_percorrer para validar e escrever com fprintf, sem mudar a LSE. Na leitura usamos fgetc para detectar NUL, strtol para validar os números e lse_inserir_fim para manter a ordem. Em erro liberamos a lista parcial. Na troca preparamos a biblioteca e o player novos antes de destruir os antigos.
+- Problema encontrado e solução: Antes da implementação, make test_m10 falhou por falta de src/persistencia.c. Adaptamos apenas o Makefile da M10 ao padrão Windows e Linux já utilizado na M09. Usamos rb na leitura para tratar os bytes do arquivo sem conversões do Windows.
+- Evidências de testes: Executamos make -B test test_missoes demo_m10 e make test_m10 no Linux. Todos os testes passaram sem erros ou avisos na compilação. A demonstração recuperou as duas músicas em outra execução. No Windows executamos `mingw32-make test_m10`, `mingw32-make -B test test_missoes` e `mingw32-make demo_m10`. Todos os testes da M01 até a M10 passaram sem erros ou avisos. Nas duas execuções da demonstração apareceram as mesmas músicas na mesma ordem. Falhas de alocação e escrita tardia foram revisadas no código, não simuladas.
+- Próxima ação: Finalizar o Git e fazer a missão 11.
+
+## Missão M11 - 07/12
+
+- Integrantes e papéis: Programação = Kauã. Testes e revisão = Samuel.
+- Objetivo: Integrar a aplicação e consolidar os testes para a M12.
+- O que implementamos: Menu em src/miniplayer.c, ligação dos módulos no Makefile e teste próprio test_m11_proprio.c, com alvo no Makefile.incremental da M11.
+- Decisão técnica e justificativa: Mantivemos as interfaces anteriores e usamos ID e ocorrência para distinguir duplicatas. Preparamos biblioteca e player novos antes da troca para preservar a sessão em falha. Destruímos o player antes da biblioteca.
+- Problema encontrado e solução: A aplicação inicial não ligava musica.c, player.c e persistencia.c. Atualizamos o Makefile. Durante a demonstração, a consulta ao arquivo na raiz falhou por caminho incorreto; usamos data/biblioteca.txt, sem alteração no código.
+- Evidências de testes: No Windows, a compilação inicial e a regressão M01–M10 passaram. Após a integração, executamos mingw32-make -B, test, test_m11, test_m11_proprio e test_missoes (alvos de mingw32-make). Todos passaram sem erros ou avisos. O cenário manual de navegação e a persistência em duas execuções foram aprovados. No Linux, make test_m11_san passou sem diagnósticos de ASan e UBSan.
+- Validação final: Após revisar a legibilidade do código, executamos mingw32-make -B, mingw32-make test e mingw32-make test_missoes no Windows. Todos passaram sem erros ou avisos. No teste manual de arquivo inválido, o programa informou "Falha ao carregar. Sessao mantida.", manteve A como atual e B na frente da fila, reproduziu B, manteve C na fila e listou A, B e C. Salvamos novamente a biblioteca válida e encerramos. Reexecutamos make test_m11_san no Linux, com código de saída 0 e sem diagnósticos.
+- Próxima ação: Ensaiar a M12 e realizar o commit final, registrando o hash no modelo de relatório.

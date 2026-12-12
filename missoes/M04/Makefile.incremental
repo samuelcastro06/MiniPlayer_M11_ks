@@ -1,3 +1,10 @@
+ifeq ($(OS),Windows_NT)
+EXEEXT = .exe
+ifeq ($(origin CC),default)
+CC = gcc
+endif
+endif
+
 
 # M04 - testes incrementais
 M04_CC := gcc
@@ -7,7 +14,7 @@ TESTES_MISSOES += test_m04
 
 .PHONY: test_m04
 
-build/test_m04_incremental: missoes/M04/test_m04.c src/lse.c include/lse.h
+build/test_m04_incremental$(EXEEXT): missoes/M04/test_m04.c src/lse.c include/lse.h
 ifeq ($(OS),Windows_NT)
 	@if not exist build mkdir build
 else
@@ -15,5 +22,9 @@ else
 endif
 	$(M04_CC) $(M04_CFLAGS) missoes/M04/test_m04.c src/lse.c -o $@
 
-test_m04: build/test_m04_incremental
+test_m04: build/test_m04_incremental$(EXEEXT)
+ifeq ($(OS),Windows_NT)
+	.\build\test_m04_incremental.exe
+else
 	./build/test_m04_incremental
+endif

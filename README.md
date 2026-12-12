@@ -19,11 +19,11 @@ Para executar o teste da M01:
 
 `mingw32-make -B test`
 
-Para executar os testes incrementais da M02, M03 e M04:
+Para executar os testes incrementais da M02 até a M11 e o teste próprio da M11:
 
 `mingw32-make -B test_missoes`
 
-Todos os testes das missões M01 a M04 passaram no Windows, sem erros ou avisos na compilação.
+Todos os testes das missões M01 a M11 passaram no Windows, sem erros ou avisos na compilação.
 
 ## Contratos
 
@@ -93,16 +93,90 @@ Testamos listas vazias, elementos repetidos, busca por chave, remoções e entra
 
 Resultado: M04: todos os testes passaram.
 
-### Como executar os testes até a M04
+### M05 - Inserção Ordenada (23/11)
+
+Na M05, implementamos a função lse_inserir_ordenado utilizando um comparador genérico.
+
+Testamos a inserção em listas vazias, no início, meio e fim, mantendo a ordem de chegada dos elementos com chaves iguais.
+
+Resultado: M05: todos os testes passaram.
+
+### M06 - Pilha (25/11)
+
+Na M06, implementamos as funções pilha_criar, pilha_empilhar, pilha_desempilhar, pilha_topo e pilha_destruir utilizando a lista.
+
+Testamos a ordem LIFO, a consulta ao topo sem remover, pilhas independentes, pilhas vazias e argumentos inválidos.
+
+Resultado: M06: todos os testes passaram.
+
+### M07 - Player (27/11)
+
+Na M07, implementamos as funções player_criar, player_reproduzir, player_anterior, player_avancar, player_atual e player_destruir.
+
+Utilizamos duas pilhas para guardar o histórico e o avanço das músicas. Testamos a reprodução, a navegação e a música atual.
+
+Resultado: M07: todos os testes passaram.
+
+### M08 - Fila (30/11)
+
+Na M08, implementamos as funções fila_criar, fila_enfileirar, fila_desenfileirar, fila_frente e fila_destruir utilizando a lista.
+
+Também acrescentamos o ponteiro fim na lista para realizar a inserção no final em O(1).
+
+Testamos a ordem FIFO e as operações da lista após a alteração.
+
+Resultado: M08: testes aprovados
+
+### M09 - Integração da Fila com o Player (06/12)
+
+Na M09, implementamos as funções player_enfileirar, player_proxima e player_proximo para utilizar a fila de músicas no player.
+
+Testamos a ordem da fila, a consulta sem remover, a reprodução da próxima música e a navegação pelo histórico e avanço.
+
+Resultado: M09: testes aprovados.
+
+### M10 - Persistência da biblioteca (06/12)
+
+Na M10, implementamos as funções biblioteca_salvar e biblioteca_carregar no módulo persistencia.
+
+Salvamos o ID, título, artista e duração das músicas em um arquivo textual, mantendo a ordem e os elementos repetidos. O estado do player não é salvo.
+
+Testamos listas vazias, arquivos inválidos, a validação dos campos e a recuperação das músicas. Também fizemos a demonstração em duas execuções, utilizando data/biblioteca.txt.
+
+Resultado: M10: testes passaram
+
+### Como executar os testes até a M10
 
 Os testes foram executados no Windows, utilizando GCC e mingw32-make.
 
 Na pasta principal do projeto, usamos:
 
-`mingw32-make -B test_missoes`
+`mingw32-make -B test test_missoes`
 
-Esse comando executa os testes incrementais da M02, M03 e M04.
+Esse comando executa os testes da M01 e os testes incrementais da M02 até a M10.
 
-Os três testes passaram sem erros ou avisos na compilação.
+Para executar a demonstração da M10:
 
+`mingw32-make demo_m10`
 
+A demonstração salva e recupera as músicas em data/biblioteca.txt. O arquivo é sobrescrito, por isso deve conter apenas dados de demonstração.
+
+Todos os testes passaram sem erros ou avisos na compilação.
+
+### M11 - Integração e testes finais (07/12)
+
+Na M11, integramos a biblioteca, o player e a persistência em um menu textual. Podemos cadastrar, listar e localizar músicas, reproduzir, enfileirar, consultar atual e próxima, voltar, avançar, salvar e carregar. Para IDs repetidos, informamos a ocorrência na ordem da biblioteca.
+
+Testamos a navegação, a recuperação em duas execuções e a preservação da sessão ao carregar um arquivo inválido. O arquivo utilizado é data/biblioteca.txt. Ao carregar com sucesso, o player fica vazio.
+
+Resultado: M11: integracao aprovada
+
+Teste próprio: M11: teste proprio aprovado (sessao preservada)
+
+Para executar os testes da M11:
+
+`mingw32-make test_m11`
+
+`mingw32-make test_m11_proprio`
+
+No Linux, usamos `make test_m11_san` para verificar o teste oficial com ASan e UBSan. Não houve diagnósticos.

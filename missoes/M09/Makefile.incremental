@@ -1,15 +1,38 @@
+ifeq ($(OS),Windows_NT)
+EXEEXT = .exe
+ifeq ($(origin CC),default)
+CC = gcc
+endif
+endif
+
 M09_CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
 TESTES_MISSOES += test_m09
 .PHONY: test_m09
-build/test_m09_incremental: missoes/M09/test_m09.c src/player.c src/pilha.c src/fila.c src/lse.c include/player.h include/pilha.h include/fila.h include/lse.h include/musica.h
+build/test_m09_incremental$(EXEEXT): missoes/M09/test_m09.c src/player.c src/pilha.c src/fila.c src/lse.c include/player.h include/pilha.h include/fila.h include/lse.h include/musica.h
+ifeq ($(OS),Windows_NT)
+	@if not exist build mkdir build
+else
 	@mkdir -p build
+endif
 	$(CC) $(M09_CFLAGS) $(CFLAGS) $(filter %.c,$^) $(LDFLAGS) -o $@
-test_m09: build/test_m09_incremental
+test_m09: build/test_m09_incremental$(EXEEXT)
+ifeq ($(OS),Windows_NT)
+	.\build\test_m09_incremental.exe
+else
 	./build/test_m09_incremental
+endif
 
 .PHONY: demo_m09
-demo_m09: build/demo_m09
+demo_m09: build/demo_m09$(EXEEXT)
+ifeq ($(OS),Windows_NT)
+	.\build\demo_m09.exe
+else
 	./build/demo_m09
-build/demo_m09: missoes/M09/demo_m09.c src/musica.c src/player.c src/pilha.c src/fila.c src/lse.c include/player.h include/musica.h include/pilha.h include/fila.h include/lse.h
+endif
+build/demo_m09$(EXEEXT): missoes/M09/demo_m09.c src/musica.c src/player.c src/pilha.c src/fila.c src/lse.c include/player.h include/musica.h include/pilha.h include/fila.h include/lse.h
+ifeq ($(OS),Windows_NT)
+	@if not exist build mkdir build
+else
 	@mkdir -p build
+endif
 	$(CC) $(M09_CFLAGS) $(CFLAGS) $(filter %.c,$^) $(LDFLAGS) -o $@

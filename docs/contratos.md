@@ -451,3 +451,48 @@ A fila é um TAD opaco (`struct fila { t_lse *lista; }`, definido só em `src/fi
 - player_destruir: libera fila e pilhas com callback NULL, nunca as músicas. O(h+a+q+1).
 - player_reproduzir, player_anterior e player_avancar: mantêm os contratos anteriores e não consomem a fila.
 - player_atual: permanece sem alteração.
+
+## M10
+
+### biblioteca_salvar
+
+- Nome e assinatura: `int biblioteca_salvar(const t_lse *biblioteca, const char *caminho);`
+- Pré-condições: Lista de músicas válidas, caminho não vazio. NULL é rejeitado.
+- Pós-condições: Grava os registros na ordem da lista sem alterar as músicas. Registro inválido não trunca o arquivo existente.
+- Retorno: 1 se escrita e fechamento tiverem sucesso, 0 em erro.
+- Memória: Não aloca músicas nem nós. Fecha o arquivo aberto.
+- Invariantes: Campos separados por ponto e vírgula, textos de 1 a 79 bytes sem delimitadores ou quebras, duração não negativa. Contexto privado sequencial. Erro de E/S pode deixar arquivo parcial.
+- Complexidade: O(n) de tempo e O(1) de memória auxiliar.
+- Testes: Lista vazia, ida e volta, duplicatas, argumentos inválidos e preservação do arquivo. Aprovados no Linux e no Windows.
+
+### biblioteca_carregar
+
+- Nome e assinatura: `t_lse *biblioteca_carregar(const char *caminho);`
+- Pré-condições: Caminho não vazio. NULL é rejeitado.
+- Pós-condições: Retorna nova lista com os campos e a ordem preservados, inclusive duplicatas. Arquivo vazio gera lista vazia.
+- Retorno: Lista proprietária das músicas ou NULL em qualquer erro.
+- Memória: Aloca lista, nós e músicas. Em erro fecha o arquivo e libera a lista parcial e a música não inserida, se houver.
+- Invariantes: Quatro campos, inteiros decimais no intervalo de int, id pode ser negativo, duração não negativa, textos de 1 a 79 bytes. Aceita LF, CRLF e última linha sem quebra. Rejeita NUL, campos inválidos e linhas longas, sem truncar.
+- Complexidade: O(n) de tempo e O(1) de memória auxiliar além da lista O(n).
+- Testes: Teste incremental e teste_limites. Aprovados no Linux e no Windows.
+
+## M11
+
+### miniplayer_exibir_apresentacao
+
+- Nome e assinatura: `void miniplayer_exibir_apresentacao(void);`
+- Pré-condições: Entrada e saída padrão disponíveis. Para salvar, a pasta data deve existir e permitir escrita.
+- Pós-condições: Executa o menu até sair ou terminar a entrada. Libera player e biblioteca ao encerrar.
+- Retorno: Não possui retorno.
+- Memória: A biblioteca possui as músicas; o player apenas guarda referências. Se a inserção falhar, libera a música não inserida.
+- Invariantes: IDs repetidos são permitidos e selecionados pela ocorrência positiva na ordem da lista. Não há exclusão de músicas pelo menu. Entradas inválidas são recusadas.
+- Complexidade: Cadastro O(1), busca e listagem O(n). As operações do player e da persistência mantêm os contratos anteriores.
+- Testes: Cenário manual de integração, regressão e teste próprio da M11.
+
+### Carregamento pelo menu
+
+- Pré-condições: Biblioteca e player existentes; arquivo no formato M10 para sucesso.
+- Pós-condições: No sucesso, substitui a biblioteca e inicia player vazio. Na falha, mantém a sessão anterior.
+- Memória: Prepara ambos os novos objetos antes da troca. Destrói o player antes da biblioteca antiga. Se a criação do novo player falhar, libera a nova biblioteca.
+- Invariantes: Ordem e duplicatas preservadas; não persiste atual, histórico, avanço ou fila.
+- Testes: Duas execuções e arquivo inválido durante sessão ativa. Falhas de alocação revisadas no código, não injetadas.

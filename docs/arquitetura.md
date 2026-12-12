@@ -431,3 +431,49 @@ Consultamos a frente antes de chamar player_reproduzir e só retiramos a entrada
 Na criação, se a fila falhar, liberamos as duas pilhas e o player. Na destruição usamos callback NULL nas três estruturas para não liberar as músicas.
 
 Enfileirar e consultar a próxima são O(1), próximo é O(k+1), sendo k o tamanho do avanço a limpar. Anterior e avançar continuam O(1). Destruir é O(h+a+q+1), com h, a e q sendo os tamanhos das duas pilhas e da fila. Consideramos alocação constante.
+
+## M10
+
+Criamos o módulo persistencia usando a interface pública da LSE e o TAD Música, sem alterar os módulos anteriores.
+
+```
+Biblioteca (LSE) -> percurso -> persistencia -> arquivo
+Biblioteca (LSE) <- inserção <- persistencia <- arquivo
+```
+
+Validamos todas as músicas antes de abrir com w. Usamos dois percursos, um para validar e outro para escrever com fprintf. Como o callback recebe somente a carga, usamos FILE * e um indicador de erro privados, reiniciados a cada chamada. A solução é sequencial e não reentrante nem thread-safe.
+
+Na leitura usamos fgetc e um buffer de 256 bytes. Abrimos com rb para evitar conversões do Windows, mantendo o formato textual e tratando LF e CRLF no código. Separamos quatro campos sem perder os vazios e usamos strtol com verificação de intervalo e consumo integral. Inserimos no fim para preservar a ordem e duplicatas.
+
+Na demonstração preparamos a nova biblioteca e um novo player antes de trocar. Se falhar, mantemos os anteriores. Destruímos o player antes da biblioteca, pois ele guarda referências. A fila, histórico, avanço e música atual não são salvos.
+
+Salvar, carregar e destruir a lista parcial são O(n), pois os campos são limitados e a inserção no fim é O(1) desde a M08. A memória auxiliar é O(1), além da lista carregada que ocupa O(n).
+
+### Reflexão
+
+Não gravamos ponteiros porque os endereços não são válidos em outra execução. Em arquivo inválido fechamos o arquivo e destruímos a lista parcial com musica_destruir; se a inserção falhar, liberamos também a música não inserida. Validar antes de abrir com w evita apagar o arquivo por registro inválido. Falhas de escrita ainda podem deixar arquivo parcial; uma extensão seria escrever em arquivo temporário e substituir o original somente após sucesso. Não implementamos essa extensão.
+
+### Revisão e testes
+
+Executamos os testes da M10 e a regressão da M01 até a M10 no Windows com mingw32-make. Todos passaram sem erros ou avisos. Na demonstração as duas execuções mostraram as mesmas músicas e na mesma ordem. A LSE e os outros TADs não foram alterados.
+
+## M11
+
+Integramos os módulos anteriores em src/miniplayer.c, mantendo main.c e as interfaces públicas. O Makefile liga todos os módulos à aplicação.
+
+```
+main -> miniplayer (menu)
+     -> biblioteca (LSE) -> músicas
+     -> player -> atual, histórico, avanço e fila
+     -> persistencia -> data/biblioteca.txt
+```
+
+A biblioteca possui as músicas e o player guarda referências. Pilha e fila utilizam a LSE, sem acessar seus nós privados. A reprodução é simulada e não oferecemos exclusão de músicas.
+
+O cadastro insere no fim da biblioteca. A busca usa ID e ocorrência (a partir de 1), permitindo distinguir IDs repetidos pela ordem de cadastro. O menu valida linhas, números e campos de texto antes de utilizar os TADs.
+
+Ao carregar, criamos a nova biblioteca e depois um player vazio. Se qualquer criação falhar, preservamos a sessão anterior e liberamos os recursos novos. No sucesso destruímos primeiro o player antigo, depois a biblioteca antiga, e assumimos os novos objetos. A mesma ordem de destruição é usada ao sair.
+
+### Revisão e testes
+
+A integração, a regressão e o teste próprio passaram no Windows. A biblioteca foi recuperada em outra execução, com campos e ordem preservados e player vazio. O teste oficial com ASan e UBSan passou no Linux sem diagnósticos. Não criamos novos TADs.

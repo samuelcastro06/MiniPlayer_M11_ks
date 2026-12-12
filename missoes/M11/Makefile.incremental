@@ -1,0 +1,40 @@
+M11_CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
+M11_SRC := missoes/M11/test_m11.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c
+M11_HDR := $(wildcard include/*.h)
+TESTES_MISSOES += test_m11
+.PHONY: test_m11 test_m11_san
+build/test_m11_incremental$(EXEEXT): $(M11_SRC) $(M11_HDR)
+ifeq ($(OS),Windows_NT)
+	@if not exist build mkdir build
+else
+	@mkdir -p build
+endif
+	$(CC) $(M11_CFLAGS) $(CFLAGS) $(M11_SRC) $(LDFLAGS) -o $@
+test_m11: build/test_m11_incremental$(EXEEXT)
+ifeq ($(OS),Windows_NT)
+	.\build\test_m11_incremental.exe
+else
+	./build/test_m11_incremental
+endif
+test_m11_san:
+ifeq ($(OS),Windows_NT)
+	@if not exist build mkdir build
+else
+	@mkdir -p build
+endif
+	$(CC) $(M11_CFLAGS) $(CFLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer $(M11_SRC) $(LDFLAGS) -o build/test_m11_san
+	ASAN_OPTIONS=detect_leaks=1 ./build/test_m11_san
+
+TESTES_MISSOES += test_m11_proprio
+.PHONY: test_m11_proprio
+build/test_m11_proprio$(EXEEXT): missoes/M11/test_m11_proprio.c | $(BUILD)
+	$(CC) $(CFLAGS) $< -o $@
+
+test_m11_proprio: $(APP) build/test_m11_proprio$(EXEEXT)
+ifeq ($(OS),Windows_NT)
+	@if not exist "build\m11_proprio\data" mkdir "build\m11_proprio\data"
+	.\build\test_m11_proprio.exe
+else
+	@mkdir -p build/m11_proprio/data
+	./build/test_m11_proprio
+endif
